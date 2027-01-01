@@ -1,0 +1,13 @@
+{
+  "name": "praveen-car-studio",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,orange \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "npm --prefix frontend run dev",
+    "dev:api": "npm --prefix backend run dev",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "seed:admin": "npm --prefix backend run seed:admin"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}
