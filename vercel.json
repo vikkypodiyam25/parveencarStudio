@@ -1,7 +1,17 @@
 {
   "services": {
     "frontend": {
-      "root": "frontend/"
+      "root": "frontend/",
+      "rewrites": [
+        {
+          "source": "/admin",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "backend": {
       "root": "backend/",
