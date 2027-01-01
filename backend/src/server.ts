@@ -1,14 +1,19 @@
 import 'dotenv/config';
 import express, { NextFunction, Request, Response } from 'express';
+import { createRequire } from 'node:module';
+import type { RequestHandler } from 'express';
 import mongoose, { Schema } from 'mongoose';
 import cors from 'cors';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 
 const app=express(),port=Number(process.env.PORT||4000),secret=process.env.JWT_SECRET;
+// Load these CommonJS-compatible middleware packages explicitly so NodeNext and
+// newer Vercel TypeScript versions agree on their callable runtime exports.
+const require=createRequire(import.meta.url);
+const helmet=require('helmet') as (options?:import('helmet').HelmetOptions)=>RequestHandler;
+const rateLimit=require('express-rate-limit') as (options?:{windowMs?:number;limit?:number;standardHeaders?:boolean;legacyHeaders?:boolean})=>RequestHandler;
 if(!secret) console.warn('JWT_SECRET is missing; admin sign-in will be unavailable until configured.');
 app.use(helmet());app.use(cors({origin:(process.env.CORS_ORIGIN||'http://localhost:5173').split(',').map(x=>x.trim()),methods:['GET','POST','PATCH','DELETE'],allowedHeaders:['Content-Type','Authorization']}));app.use(express.json({limit:'100kb'}));
 app.use('/api',rateLimit({windowMs:15*60*1000,limit:240,standardHeaders:true,legacyHeaders:false}));app.use('/api/enquiries',rateLimit({windowMs:60*60*1000,limit:20,standardHeaders:true,legacyHeaders:false}));
